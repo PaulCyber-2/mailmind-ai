@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Mail Assistant</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #111827, #1e3a8a);
+            padding: 35px;
+            border-radius: 24px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 18px;
+            background: #2563eb;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat, .panel, .email-card, .empty, .error {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 20px;
+            padding: 22px;
+        }
+
+        .stat h2 {
+            margin: 8px 0 0;
+            font-size: 32px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .task {
+            padding: 12px;
+            background: #0f172a;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .email-card {
+            margin-bottom: 16px;
+        }
+
+        .subject {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .from {
+            color: #94a3b8;
+            margin: 8px 0 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .Alta { background: #7f1d1d; color: #fecaca; }
+        .Media { background: #78350f; color: #fde68a; }
+        .Baja { background: #14532d; color: #bbf7d0; }
+
+        pre {
+            white-space: pre-wrap;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            color: #d1d5db;
+        }
+
+        .empty {
+            text-align: center;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 800px) {
+            .grid, .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="hero">
+        <h1>📬 AI Mail Assistant</h1>
+        <p>Dashboard inteligente para resumir correos, detectar prioridades y convertir emails en tareas.</p>
+        <a class="button" href="/analizar">Analizar correos</a>
+    </div>
+
+    {% if error %}
+        <div class="error">
+            <strong>Error:</strong>
+            <pre>{{ error }}</pre>
+        </div>
+    {% endif %}
+
+    {% if analizado %}
+        <div class="grid">
+            <div class="stat">
+                📧 Total
+                <h2>{{ stats.total }}</h2>
+            </div>
+            <div class="stat">
+                🔴 Alta
+                <h2>{{ stats.alta }}</h2>
+            </div>
+            <div class="stat">
+                🟡 Media
+                <h2>{{ stats.media }}</h2>
+            </div>
+            <div class="stat">
+                🟢 Baja
+                <h2>{{ stats.baja }}</h2>
+            </div>
+        </div>
+
+        {% if emails|length == 0 %}
+            <div class="empty">
+                <h2>No se encontraron correos</h2>
+                <p>No hay correos recientes para analizar.</p>
+            </div>
+        {% else %}
+            <div class="layout">
+                <div class="panel">
+                    <h2>📌 Tareas detectadas</h2>
+
+                    {% if tasks %}
+                        {% for task in tasks %}
+                            <div class="task">✅ {{ task }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No se detectaron tareas.</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    {% for email in emails %}
+                        <div class="email-card">
+                            <span class="badge {{ email.priority }}">{{ email.priority }}</span>
+                            <div class="subject">{{ email.subject }}</div>
+                            <div class="from">De: {{ email.from }}</div>
+                            <pre>{{ email.summary }}</pre>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty">
+            <h2>Bienvenido</h2>
+            <p>Presiona “Analizar correos” para generar tu dashboard inteligente.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
